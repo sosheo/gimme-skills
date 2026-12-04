@@ -1,47 +1,79 @@
 ---
 name: gimme-review
-description: Review a GitHub pull request against its Linear ticket and the standards of the codebase. Gives a short summary, the key decisions, issues ranked by severity with a level and an icon for each, and a checklist of the ticket requirements. Use when the user types /gimme-review with a PR URL.
-argument-hint: <pr-url> [linear-ticket-url-or-id]
+description: Review a GitHub pull request, a branch, the current branch or a set of files against the Linear ticket and the standards of the codebase. Gives a short summary, the key decisions, issues ranked by severity with a level and an icon for each, and a checklist of the ticket requirements. Use when the user types /gimme-review, with or without a target.
+argument-hint: [pr-url | branch | file ...] [linear-ticket-url-or-id]
 disable-model-invocation: true
 ---
 
 # Gimme review
 
-Review this PR: $ARGUMENTS
+Review this target: $ARGUMENTS
 
-The first argument is the PR. The second argument, if present, is the Linear ticket for the PR.
+Do not change files, check out a branch or post to GitHub. The review is for the user only, and the working tree can hold other work.
 
-- If no PR is given, ask the user for the PR.
-- If no ticket is given, find the ticket in the branch name, the title or the description of the PR.
-- If the PR names no ticket, ask the user for the ticket.
+## Target
 
-Do not change files, check out the PR branch or post to GitHub. The review is for the user only, and the working tree can hold other work.
+The target is what the user names. The change is the diff that you review.
+
+Read each argument in this order.
+
+- A Linear URL or an ID such as `ENG-1234` is the ticket, not a target.
+- A PR URL or a PR number is a PR.
+- A path that exists in the working tree is a file or a folder.
+- Any other argument is a branch name.
+
+If the arguments name no target, the target is the current branch.
+
+Find the repo from the working directory. If the target is files, find the repo from the paths. Run each `git` and `gh` command in that repo.
+
+| Target         | Change to review                                                             |
+| -------------- | ---------------------------------------------------------------------------- |
+| PR             | The diff of the PR: `gh pr diff`.                                            |
+| Branch         | The commits on the branch after the base: `git diff <base>...<branch>`.      |
+| Current branch | The commits after the base and the uncommitted work.                         |
+| Files          | The part of the current branch change that is in those files or folders.     |
+
+- **Base.** If the branch has an open PR, use the base of that PR. If it has no PR, use the default branch on `origin`.
+- **Uncommitted work.** This is each staged, unstaged and untracked file. `git diff $(git merge-base <base> HEAD)` gives the commits and the tracked work together. `git ls-files --others --exclude-standard` lists the untracked files.
+- **Other branches.** Read a branch that is not checked out with `git diff` and `git show <branch>:<path>`.
+- **Files with no change.** If a given file has no change against the base, review the whole file.
+- **Files as a limit.** Report issues only in the given files. Read other code as context.
+
+If the target has no change to review, say so and stop.
+
+## Ticket
+
+- If the arguments give a ticket, use that ticket.
+- If the arguments give no ticket, find the ticket in the branch name. For a PR, look in the title and the description too.
+- If a PR names no ticket, ask the user for the ticket.
+- If a branch or a set of files names no ticket, do the review without the ticket.
 
 ## What to look for
 
-- **Issues.** Find each issue in the PR.
+- **Issues.** Find each issue in the change.
 - **Regressions.** Make sure that you catch each regression. Read the callers and the tests of the changed code, not only the diff.
-- **Divergences.** Pay very close attention to each place where the PR diverges from the approaches and standards of the codebase. Compare the PR with similar code in the repo and with the AGENTS.md rules.
-- **Ticket requirements.** Check each requirement of the ticket against the PR.
+- **Divergences.** Pay very close attention to each place where the change diverges from the approaches and standards of the codebase. Compare the change with similar code in the repo and with the AGENTS.md rules.
+- **Ticket requirements.** Check each requirement of the ticket against the change.
 
 ## Output
 
 Write the review in this order.
 
-1. **What the PR delivers.** Write one sentence, two at most.
-2. **Key decisions.** Give a bullet list of the decisions that the PR makes or implies.
-3. **Issues.** Give a numbered list, ranked by severity, with the most severe issue first.
+1. **What you reviewed.** Write one line: the target, the base and if the change includes uncommitted work.
+2. **What the change delivers.** Write one sentence, two at most.
+3. **Key decisions.** Give a bullet list of the decisions that the change makes or implies.
+4. **Issues.** Give a numbered list, ranked by severity, with the most severe issue first.
     - Start each issue with the icon and the name of its level. See the levels below.
     - Give the file and the line for each issue.
     - Mark each regression as `Regression`.
     - Mark each divergence as `Divergence`.
-4. **Ticket requirements.** Give a bullet checklist with one line for each requirement. Show if the PR resolves the requirement or not.
+5. **Ticket requirements.** Give a bullet checklist with one line for each requirement. Show if the change resolves the requirement or not. If you have no ticket, write `No ticket found` in place of the checklist.
 
 ### Levels
 
 Give each issue exactly one level.
 
-- 🚨 `Blocker`: the PR must not merge until the author fixes the issue.
+- 🚨 `Blocker`: the change must not merge until the author fixes the issue.
 - 🔴 `High`: the issue can cause a failure or wrong data in production.
 - 🟠 `Medium`: the issue is a real defect or a gap, but its effect is limited.
 - 🟡 `Low`: the issue is a small risk or a clean-up that can wait.
@@ -51,9 +83,11 @@ If the level depends on a fact that you could not check, add `not confirmed` to 
 
 ### Example
 
-Example of the format for sections 3 and 4:
+Example of the format for sections 1, 4 and 5:
 
 ```markdown
+Current branch `feature/eng-1234-add-row-totals` against `origin/main`, with uncommitted work.
+
 ### Issues
 
 1. 🚨 **Blocker · Regression** `src/reports/buildReport.ts:88`
@@ -73,6 +107,6 @@ Example of the format for sections 3 and 4:
 
 Do not answer this question in the review. Answer it when the user asks for it, for example with "prod impact?".
 
-Question: if the PR was merged and released today, what would change for production?
+Question: if the change was merged and released today, what would change for production?
 
 If nothing changes until a flag, a setting or a later PR is in place, say so.
