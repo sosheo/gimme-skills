@@ -21,12 +21,13 @@ Do not stage or commit anything. The list is a proposal, and the user decides wh
 
 - Make granular commits. Use one file for each commit when possible.
 - Put several files in one commit only when a split makes no sense. An example is a method rename across several related files.
+- Try to keep test files in the same commit as the files where functionality has changed, with the exception of regression tests which should always be the first commits in the series.
 - Put the commits in an order that works. A commit must not need code from a later commit.
 - Write a brief commit message for each commit. Follow the commit message rules of the repo.
 
 ## Output
 
-Give one markdown table for each repo, with the files and the commit message for each commit.
+Give one markdown table for each repo, with the files (in bullet point format) and the commit message for each commit. 
 
 Example:
 
