@@ -110,3 +110,22 @@ Do not answer this question in the review. Answer it when the user asks for it, 
 Question: if the change was merged and released today, what would change for production?
 
 If nothing changes until a flag, a setting or a later PR is in place, say so.
+
+## Follow-up: comments for the author
+
+Do not write these comments in the review. Write them when the user asks for them, for example with "comments for 1-3 and the unmet requirements".
+
+Write one comment for each issue and each unmet ticket requirement that the user names.
+
+- Give the file and the line to post the comment on. If the comment has no single location, mark it `General comment`.
+- Keep each comment to one sentence where possible.
+- Phrase the comment as a question where the point permits it. A question coaches the author, and it leaves room for a fact that the review missed.
+- State the point directly when a question makes it vague. A blocker or a clear defect is a statement.
+- Do not post the comments to GitHub.
+
+Example:
+
+```markdown
+- `src/reports/buildReport.ts:88`: Does this guard also skip the header for a report with no rows?
+- `General comment`: The ticket asks for daily reports to stay unchanged. Is that planned for a later PR?
+```
