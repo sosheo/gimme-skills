@@ -48,6 +48,28 @@ If the target has no change to review, say so and stop.
 - If a PR names no ticket, ask the user for the ticket.
 - If a branch or a set of files names no ticket, do the review without the ticket.
 
+## Session name
+
+Name the session as soon as you know the target and the ticket. Do this before you read the change.
+
+Call the `mcp__claude-vscode__renameSession` tool. Load the tool with ToolSearch if its schema is not loaded.
+
+- Set `isAskedFor` to `true`. The user asks for this name when they run this skill.
+- Replace the name that the session has, whatever gave the session that name.
+- If the tool does not exist in this session, skip this step and say nothing about it.
+
+| Review                                            | Name                                |
+| ------------------------------------------------- | ----------------------------------- |
+| PR                                                | `PR #<number>: <ticket id> <title>` |
+| Branch, current branch or files, with a ticket    | `Local Review: <ticket id> <title>` |
+| Branch, current branch or files, with no ticket   | `Local Review: <branch name>`       |
+
+- `<title>` is the title of the Linear issue, word for word.
+- If the title is longer than 60 characters, cut it at the last full word within 60 characters and add `…`.
+- For files with no ticket, `<branch name>` is the current branch.
+
+Examples: `PR #412: ENG-1234 Add row totals to the weekly report` and `Local Review: ENG-1234 Add row totals to the weekly report`.
+
 ## What to look for
 
 - **Issues.** Find each issue in the change.
